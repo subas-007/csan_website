@@ -1,0 +1,9 @@
+<section class="page-hero">
+  <div class="hero-grid-bg" aria-hidden="true"></div>
+  <div class="container">
+    <% if (typeof crumb !== 'undefined' && crumb) { %><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="<%= crumb[0] %>"><%= crumb[1] %></a></nav><% } %>
+    <% if (typeof kicker !== 'undefined' && kicker) { %><p class="eyebrow"><span class="eyebrow-line"></span><%= kicker %></p><% } %>
+    <h1><%= heading %></h1>
+    <% if (typeof lead !== 'undefined' && lead) { %><p class="lead"><%= lead %></p><% } %>
+  </div>
+</section>

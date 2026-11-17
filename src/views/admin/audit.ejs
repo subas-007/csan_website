@@ -1,0 +1,10 @@
+<%- include('partials/head') %>
+<div class="page-head"><div><h1>Audit log</h1><p class="muted"><%= result.total %> events. Sign-ins, failures and every content or account change are recorded.</p></div></div>
+<form class="filters" method="get" action="/audit" role="search"><input type="search" name="q" value="<%= q %>" placeholder="Filter by user, action or entity…" maxlength="60" aria-label="Filter"><button class="btn" type="submit">Filter</button></form>
+<div class="panel panel-flush">
+<table class="table table-dense"><thead><tr><th>Time (UTC)</th><th>User</th><th>Action</th><th>Entity</th><th>Detail</th><th>IP</th></tr></thead><tbody>
+<% result.rows.forEach(function (a) { %><tr class="<%= /failure|lock/.test(a.action + a.detail) ? 'row-warn' : '' %>"><td class="nowrap"><%= a.created_at %></td><td><%= a.username || '—' %></td><td><code><%= a.action %></code></td><td><%= a.entity %> <%= a.entity_id %></td><td><%= a.detail %></td><td><%= a.ip %></td></tr><% }) %>
+</tbody></table>
+</div>
+<%- include('partials/pager', { page: result.page, pages: result.pages, base: '/audit?q=' + encodeURIComponent(q) + '&' }) %>
+<%- include('partials/foot') %>

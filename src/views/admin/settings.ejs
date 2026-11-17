@@ -1,0 +1,13 @@
+<%- include('partials/head') %>
+<div class="page-head"><div><h1>Site settings</h1><p class="muted">Global content shown across the public website.</p></div></div>
+<% if (Object.keys(errors).length) { %><div class="flash flash-error" role="alert">Please correct the highlighted fields.</div><% } %>
+<form method="post" action="/settings" class="settings-form" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <% groups.forEach(function (g) { %>
+  <section class="panel"><h2><%= g.title %></h2><div class="field-grid">
+    <% g.fields.forEach(function (f) { %><%- include('partials/field', { f: f, v: values[f.name] == null ? '' : values[f.name], err: errors[f.name] }) %><% }) %>
+  </div></section>
+  <% }) %>
+  <div class="sticky-save"><button class="btn btn-primary" type="submit">Save settings</button></div>
+</form>
+<%- include('partials/foot') %>

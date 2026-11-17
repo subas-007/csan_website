@@ -1,0 +1,129 @@
+<%- include('partials/header') %>
+
+<section class="hero">
+  <div class="hero-grid-bg" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <% if (s.hero_eyebrow) { %><p class="eyebrow"><span class="eyebrow-line"></span><%= s.hero_eyebrow %></p><% } %>
+      <h1><%= s.hero_title %></h1>
+      <p class="hero-sub"><%= s.hero_subtitle %></p>
+      <div class="hero-actions">
+        <% if (s.hero_cta_label) { %><a class="btn btn-red" href="<%= safeUrl(s.hero_cta_url) %>"><%= s.hero_cta_label %> <%- icon('arrow', 'icon icon-sm') %></a><% } %>
+        <a class="btn btn-ghost" href="/join">Become a member</a>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="orbit orbit-1"></div><div class="orbit orbit-2"></div>
+      <img src="/static/img/logo.png" alt="" width="360" height="360">
+    </div>
+  </div>
+</section>
+
+<section class="audience" aria-labelledby="aud-title">
+  <div class="container">
+    <div class="audience-head">
+      <h2 id="aud-title">Which resources are right for you?</h2>
+      <p>Choose your path to practical tools, guidance and programs.</p>
+    </div>
+    <div class="audience-grid">
+      <a class="aud-card" href="/for/individuals"><span class="aud-icon"><%- icon('user') %></span><span class="aud-title">Yourself &amp; family</span><span class="aud-text">Stay safe from scams, fraud and account takeovers.</span><span class="aud-go"><%- icon('arrow', 'icon icon-sm') %></span></a>
+      <a class="aud-card" href="/for/businesses"><span class="aud-icon"><%- icon('briefcase') %></span><span class="aud-title">Your business</span><span class="aud-text">Affordable security baselines for SMEs and startups.</span><span class="aud-go"><%- icon('arrow', 'icon icon-sm') %></span></a>
+      <a class="aud-card" href="/for/organizations"><span class="aud-icon"><%- icon('building') %></span><span class="aud-title">Your organisation</span><span class="aud-text">Threat sharing, readiness and sector collaboration.</span><span class="aud-go"><%- icon('arrow', 'icon icon-sm') %></span></a>
+    </div>
+  </div>
+</section>
+
+<% var stats = [1,2,3,4].map(function (n) { return [s['stat_' + n + '_value'], s['stat_' + n + '_label']]; }).filter(function (x) { return x[0]; }); %>
+<% if (stats.length) { %>
+<section class="stats" aria-label="Our impact">
+  <div class="container stats-grid">
+    <% stats.forEach(function (st) { %><div class="stat"><span class="stat-value"><%= st[0] %></span><span class="stat-label"><%= st[1] %></span></div><% }) %>
+  </div>
+</section>
+<% } %>
+
+<% if (programs.length) { %>
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><p class="kicker">What we do</p><h2>Programs that make Nepal safer</h2></div><a class="link-arrow" href="/programs">All programs <%- icon('arrow', 'icon icon-sm') %></a></div>
+    <div class="program-grid">
+      <% programs.forEach(function (p) { %>
+      <a class="program-card" href="/programs/<%= p.slug %>">
+        <span class="program-icon"><%- icon(p.icon) %></span>
+        <h3><%= p.title %></h3>
+        <p><%= p.summary %></p>
+        <span class="read-more">Learn more <%- icon('arrow', 'icon icon-sm') %></span>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<% if (featured.length) { %>
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-head"><div><p class="kicker">Latest</p><h2>News &amp; insights</h2></div><a class="link-arrow" href="/news">View all news <%- icon('arrow', 'icon icon-sm') %></a></div>
+    <div class="news-layout">
+      <div class="card-grid card-grid-3"><%- include('partials/cards', { items: featured, kind: 'article' }) %></div>
+      <% if (latest.length) { %>
+      <ul class="news-list">
+        <% latest.forEach(function (a) { %>
+        <li><time datetime="<%= a.published_at %>"><%= fmtDate(a.published_at) %></time><span class="tag tag-<%= a.category.toLowerCase().replace(/[^a-z]/g, '') %>"><%= a.category %></span><a href="/news/<%= a.slug %>"><%= a.title %></a></li>
+        <% }) %>
+      </ul>
+      <% } %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><p class="kicker">Get involved</p><h2>Upcoming events</h2></div><a class="link-arrow" href="/events">All events <%- icon('arrow', 'icon icon-sm') %></a></div>
+    <% if (events.length) { %>
+      <div class="card-grid card-grid-3"><%- include('partials/cards', { items: events, kind: 'event' }) %></div>
+    <% } else { %><p class="empty">New events will be announced soon.</p><% } %>
+  </div>
+</section>
+
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-head"><div><p class="kicker">Together we are stronger</p><h2>Our partners &amp; members</h2></div></div>
+    <% if (partners.length) { %>
+    <ul class="partner-grid">
+      <% partners.forEach(function (p) { %>
+      <li><a class="partner" href="<%= safeUrl(p.website) %>" rel="noopener noreferrer" target="_blank" title="<%= p.name %>">
+        <% if (p.logo) { %><img src="<%= safeUrl(p.logo) %>" alt="<%= p.name %>" loading="lazy"><% } else { %><span><%= p.name %></span><% } %>
+      </a></li>
+      <% }) %>
+    </ul>
+    <% } %>
+    <div class="partner-cta">
+      <p>Join banks, telecoms, businesses, universities and civil society working together for a secure digital Nepal.</p>
+      <a class="btn btn-blue" href="/contact?topic=partnership">Partner with us</a>
+    </div>
+  </div>
+</section>
+
+<section class="newsletter" id="newsletter">
+  <div class="container newsletter-inner">
+    <div>
+      <h2>Stay ahead of threats</h2>
+      <p><%= s.newsletter_blurb %></p>
+    </div>
+    <% if (subscribed) { %>
+      <p class="notice notice-ok" role="status"><%- icon('check', 'icon icon-sm') %> Thank you — you are subscribed.</p>
+    <% } else { %>
+    <form class="newsletter-form" method="post" action="/subscribe">
+      <label class="sr-only" for="nl-email">Email address</label>
+      <input id="nl-email" type="email" name="email" required maxlength="254" placeholder="Your email address" autocomplete="email">
+      <input type="hidden" name="t" value="<%= formToken() %>">
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <button class="btn btn-red" type="submit">Subscribe</button>
+    </form>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

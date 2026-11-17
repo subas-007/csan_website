@@ -1,0 +1,28 @@
+<%- include('partials/head') %>
+<div class="page-head"><h1>Two-factor authentication</h1></div>
+<% if (enabled) { %>
+<section class="panel narrow">
+  <p class="ok-line"><%- icon('check', 'icon icon-sm') %> Two-factor authentication is enabled for your account.</p>
+  <form method="post" action="/account/mfa/disable" class="stack" data-confirm="Disable two-factor authentication?">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field"><label for="pw">Confirm your password to disable</label><input id="pw" type="password" name="password" required autocomplete="current-password"></div>
+    <button class="btn btn-danger" type="submit">Disable MFA</button>
+  </form>
+</section>
+<% } else { %>
+<div class="flash flash-info">Two-factor authentication is required. Scan the QR code with Google Authenticator, Microsoft Authenticator, Authy or similar.</div>
+<% if (error) { %><div class="flash flash-error" role="alert"><%= error %></div><% } %>
+<section class="panel mfa-panel">
+  <img src="<%= qr %>" alt="QR code for authenticator app" width="220" height="220">
+  <div>
+    <p>Can't scan? Enter this key manually:</p>
+    <code class="secret"><%= secret.match(/.{1,4}/g).join(' ') %></code>
+    <form method="post" action="/account/mfa/enable" class="stack">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="field"><label for="code">6-digit code from the app</label><input id="code" class="otp" name="code" inputmode="numeric" maxlength="7" required autocomplete="one-time-code"></div>
+      <button class="btn btn-primary" type="submit">Verify &amp; enable</button>
+    </form>
+  </div>
+</section>
+<% } %>
+<%- include('partials/foot') %>

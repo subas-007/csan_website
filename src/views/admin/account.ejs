@@ -1,0 +1,14 @@
+<%- include('partials/head') %>
+<div class="page-head"><h1>My account</h1></div>
+<div class="grid-2">
+  <section class="panel">
+    <h2>Profile</h2>
+    <dl class="dl"><dt>Username</dt><dd><%= user.username %></dd><dt>Name</dt><dd><%= user.name %></dd><dt>Role</dt><dd><%= user.role %></dd><dt>Last sign-in</dt><dd><%= user.last_login_at || '—' %> UTC</dd></dl>
+  </section>
+  <section class="panel">
+    <h2>Security</h2>
+    <p><a class="btn" href="/account/password"><%- icon('lock', 'icon icon-sm') %> Change password</a></p>
+    <p><a class="btn" href="/account/mfa"><%- icon('key', 'icon icon-sm') %> Two-factor authentication: <strong><%= user.mfa_enabled ? 'On' : 'Off' %></strong></a></p>
+  </section>
+</div>
+<%- include('partials/foot') %>

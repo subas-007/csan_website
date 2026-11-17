@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+<%- include('partials/page-hero', { heading: 'Membership status', kicker: 'Membership', lead: 'Enter the reference ID and email address you applied with.' }) %>
+<section class="section">
+  <div class="container narrow">
+    <% if (notice) { %><div class="notice notice-ok" role="status"><%= notice %></div><% } %>
+
+    <form class="form" method="post" action="/join/status" novalidate>
+      <div class="form-row">
+        <div class="field"><label for="s-ref">Reference ID *</label><input id="s-ref" name="reference" maxlength="20" value="<%= values.reference || '' %>" placeholder="CSAN-XXXXXXXX"></div>
+        <div class="field"><label for="s-email">Email *</label><input id="s-email" type="email" name="email" maxlength="254" value="<%= values.email || '' %>" autocomplete="email"></div>
+      </div>
+      <button class="btn btn-blue" type="submit">Check status</button>
+    </form>
+
+    <% if (result && result.notFound) { %>
+      <div class="notice notice-error" role="alert">No application matches that reference and email address. Please check both and try again.</div>
+    <% } else if (result) { const row = result.row; %>
+      <section class="side-card status-card" aria-live="polite">
+        <p class="muted small">Application <strong><%= row.reference %></strong> · <%= result.tier.label %> membership · NPR <%= Number(row.fee).toLocaleString('en-US') %></p>
+        <% if (row.status === 'approved') { %>
+          <p class="status-line status-approved">Approved: membership issued</p>
+          <p class="membership-number"><%= row.membership_number %></p>
+          <p class="muted small">Issued <%= fmtDate(row.decided_at) %>. Keep this number for your records.</p>
+        <% } else if (row.status === 'rejected') { %>
+          <p class="status-line status-rejected">Payment proof not accepted</p>
+          <% if (row.decision_note) { %><p><strong>Reason:</strong> <%= row.decision_note %></p><% } %>
+          <p>Please upload a corrected payment proof below. Your application will be reviewed again.</p>
+          <form class="form" method="post" action="/join/proof" enctype="multipart/form-data" novalidate>
+            <input type="hidden" name="reference" value="<%= row.reference %>">
+            <input type="hidden" name="email" value="<%= row.email %>">
+            <div class="field"><label for="s-proof">New payment proof * (photo or PDF, up to 5 MB)</label><input id="s-proof" type="file" name="proof" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" required></div>
+            <input type="hidden" name="t" value="<%= t %>">
+            <div class="hp" aria-hidden="true"><label>Fax <input type="text" name="fax" tabindex="-1" autocomplete="off"></label></div>
+            <button class="btn btn-red" type="submit">Upload new proof</button>
+          </form>
+        <% } else { %>
+          <p class="status-line status-pending">Under review</p>
+          <p>We have received your payment proof and are verifying it. Your membership number will appear here once it is issued.</p>
+        <% } %>
+      </section>
+    <% } %>
+    <p class="small muted">Need help? <a href="/contact">Contact us</a>.</p>
+  </div>
+</section>
+<%- include('partials/footer') %>

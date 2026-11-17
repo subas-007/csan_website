@@ -1,0 +1,29 @@
+<%# Renders a list of article or event cards. Expects: items, kind ('article' | 'event') %>
+<% items.forEach(function (it) { %>
+  <% if (kind === 'article') { %>
+  <article class="card card-article">
+    <a class="card-media<%= it.cover_image ? '' : ' card-media-fallback' %>" href="/news/<%= it.slug %>" tabindex="-1" aria-hidden="true">
+      <% if (it.cover_image) { %><img src="<%= safeUrl(it.cover_image) %>" alt="" loading="lazy"><% } else { %><span class="fallback-mark"><%- icon('shield', 'icon') %></span><% } %>
+    </a>
+    <div class="card-body">
+      <div class="card-meta"><span class="tag tag-<%= it.category.toLowerCase().replace(/[^a-z]/g, '') %>"><%= it.category %></span><time datetime="<%= it.published_at %>"><%= fmtDate(it.published_at) %></time></div>
+      <h3><a href="/news/<%= it.slug %>"><%= it.title %></a></h3>
+      <p><%= it.excerpt %></p>
+      <a class="read-more" href="/news/<%= it.slug %>">Read more <%- icon('arrow', 'icon icon-sm') %><span class="sr-only"> about <%= it.title %></span></a>
+    </div>
+  </article>
+  <% } else { %>
+  <article class="card card-event">
+    <div class="event-date" aria-hidden="true">
+      <span class="ed-month"><%= fmtDate(it.starts_at, { month: 'short' }) %></span>
+      <span class="ed-day"><%= fmtDate(it.starts_at, { day: 'numeric' }) %></span>
+    </div>
+    <div class="card-body">
+      <div class="card-meta"><span class="tag tag-mode"><%= it.mode %></span><span><%- icon('calendar', 'icon icon-sm') %> <%= fmtDate(it.starts_at) %><%= fmtTime(it.starts_at) ? ', ' + fmtTime(it.starts_at) : '' %></span></div>
+      <h3><a href="/events/<%= it.slug %>"><%= it.title %></a></h3>
+      <% if (it.location) { %><p class="event-loc"><%- icon('pin', 'icon icon-sm') %> <%= it.location %></p><% } %>
+      <p><%= it.summary %></p>
+    </div>
+  </article>
+  <% } %>
+<% }) %>

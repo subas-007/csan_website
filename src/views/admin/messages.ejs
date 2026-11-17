@@ -1,0 +1,11 @@
+<%- include('partials/head') %>
+<div class="page-head"><div><h1>Messages</h1><p class="muted"><%= total %> received via the contact form</p></div></div>
+<div class="panel panel-flush">
+<% if (rows.length) { %>
+<table class="table"><thead><tr><th>Subject</th><th>From</th><th>Organisation</th><th>Received</th></tr></thead><tbody>
+<% rows.forEach(function (m) { %><tr<% if (!m.is_read) { %> class="unread"<% } %>><td><a class="row-title" href="/messages/<%= m.id %>"><%= m.subject %></a></td><td><%= m.name %><br><span class="muted small"><%= m.email %></span></td><td><%= m.organization %></td><td><%= m.created_at %> UTC</td></tr><% }) %>
+</tbody></table>
+<% } else { %><p class="empty">No messages yet.</p><% } %>
+</div>
+<%- include('partials/pager', { page: page, pages: pages, base: '/messages?' }) %>
+<%- include('partials/foot') %>

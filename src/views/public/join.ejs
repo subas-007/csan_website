@@ -1,0 +1,99 @@
+<%- include('partials/header') %>
+<%- include('partials/page-hero', { heading: 'Join the Alliance', kicker: 'Membership', lead: 'Become part of Nepal’s cyber security community. Complete the form, pay your membership fee using the QR code or details below, and upload your payment proof. Your membership is issued once we have verified the payment.' }) %>
+<section class="section">
+  <div class="container">
+    <div class="tier-grid" aria-label="Membership types and fees">
+      <% Object.keys(tiers).forEach(function (k) { %>
+        <article class="tier">
+          <p class="eyebrow tier-kicker"><%= tiers[k].label %></p>
+          <p class="tier-fee">NPR <%= Number(fees[k]).toLocaleString('en-US') %></p>
+          <p class="muted"><%= tiers[k].description %></p>
+        </article>
+      <% }) %>
+    </div>
+
+    <div class="contact-grid">
+      <div>
+        <% if (Object.keys(errors).length) { %><div class="notice notice-error" role="alert">Please correct the highlighted fields. For security, you will need to choose your payment proof file again.</div><% } %>
+        <form class="form" method="post" action="/join" enctype="multipart/form-data" novalidate>
+          <h2 class="form-group-title">Membership type</h2>
+          <div class="field<%= errors.membership_type ? ' has-error' : '' %>">
+            <label for="j-type">Membership type *</label>
+            <select id="j-type" name="membership_type">
+              <option value="">Choose a type</option>
+              <% Object.keys(tiers).forEach(function (k) { %>
+                <option value="<%= k %>"<% if (values.membership_type === k) { %> selected<% } %>><%= tiers[k].label %> (NPR <%= Number(fees[k]).toLocaleString('en-US') %>)</option>
+              <% }) %>
+            </select>
+            <% if (errors.membership_type) { %><p class="err"><%= errors.membership_type %></p><% } %>
+          </div>
+
+          <h2 class="form-group-title">Personal details</h2>
+          <div class="form-row">
+            <div class="field<%= errors.full_name ? ' has-error' : '' %>"><label for="j-name">Full name *</label><input id="j-name" name="full_name" maxlength="120" value="<%= values.full_name || '' %>" autocomplete="name"><% if (errors.full_name) { %><p class="err"><%= errors.full_name %></p><% } %></div>
+            <div class="field<%= errors.date_of_birth ? ' has-error' : '' %>"><label for="j-dob">Date of birth *</label><input id="j-dob" type="date" name="date_of_birth" value="<%= values.date_of_birth || '' %>" autocomplete="bday"><% if (errors.date_of_birth) { %><p class="err"><%= errors.date_of_birth %></p><% } %></div>
+          </div>
+          <div class="form-row">
+            <div class="field<%= errors.email ? ' has-error' : '' %>"><label for="j-email">Email *</label><input id="j-email" type="email" name="email" maxlength="254" value="<%= values.email || '' %>" autocomplete="email"><% if (errors.email) { %><p class="err"><%= errors.email %></p><% } %></div>
+            <div class="field<%= errors.phone ? ' has-error' : '' %>"><label for="j-phone">Phone *</label><input id="j-phone" type="tel" name="phone" maxlength="20" value="<%= values.phone || '' %>" placeholder="+977 98xxxxxxxx" autocomplete="tel"><% if (errors.phone) { %><p class="err"><%= errors.phone %></p><% } %></div>
+          </div>
+          <div class="field<%= errors.address ? ' has-error' : '' %>"><label for="j-address">Address *</label><input id="j-address" name="address" maxlength="250" value="<%= values.address || '' %>" autocomplete="street-address"><% if (errors.address) { %><p class="err"><%= errors.address %></p><% } %></div>
+          <div class="field<%= errors.city ? ' has-error' : '' %>"><label for="j-city">City / district *</label><input id="j-city" name="city" maxlength="80" value="<%= values.city || '' %>" autocomplete="address-level2"><% if (errors.city) { %><p class="err"><%= errors.city %></p><% } %></div>
+
+          <h2 class="form-group-title">Organisation</h2>
+          <p class="form-note">Required fields depend on your membership type: students need an institution name and student ID; professionals need a job title; corporate members need a company name, job title and registration number.</p>
+          <div class="form-row">
+            <div class="field<%= errors.organisation ? ' has-error' : '' %>"><label for="j-org">Institution or company name</label><input id="j-org" name="organisation" maxlength="160" value="<%= values.organisation || '' %>" autocomplete="organization"><% if (errors.organisation) { %><p class="err"><%= errors.organisation %></p><% } %></div>
+            <div class="field<%= errors.designation ? ' has-error' : '' %>"><label for="j-desig">Job title / designation</label><input id="j-desig" name="designation" maxlength="120" value="<%= values.designation || '' %>"><% if (errors.designation) { %><p class="err"><%= errors.designation %></p><% } %></div>
+          </div>
+          <div class="form-row">
+            <div class="field<%= errors.student_id ? ' has-error' : '' %>"><label for="j-sid">Student ID (students)</label><input id="j-sid" name="student_id" maxlength="60" value="<%= values.student_id || '' %>"><% if (errors.student_id) { %><p class="err"><%= errors.student_id %></p><% } %></div>
+            <div class="field<%= errors.company_reg_no ? ' has-error' : '' %>"><label for="j-reg">Company registration no. (corporate)</label><input id="j-reg" name="company_reg_no" maxlength="60" value="<%= values.company_reg_no || '' %>"><% if (errors.company_reg_no) { %><p class="err"><%= errors.company_reg_no %></p><% } %></div>
+          </div>
+          <div class="field<%= errors.website ? ' has-error' : '' %>"><label for="j-web">Website</label><input id="j-web" name="website" maxlength="300" value="<%= values.website || '' %>" placeholder="https://…"><% if (errors.website) { %><p class="err"><%= errors.website %></p><% } %></div>
+
+          <h2 class="form-group-title">About you</h2>
+          <div class="field"><label for="j-interests">Areas of interest or expertise</label><textarea id="j-interests" name="interests" rows="3" maxlength="500"><%= values.interests || '' %></textarea></div>
+          <div class="field"><label for="j-motive">Why do you want to join?</label><textarea id="j-motive" name="motivation" rows="4" maxlength="1000"><%= values.motivation || '' %></textarea></div>
+
+          <h2 class="form-group-title">Payment proof</h2>
+          <div class="form-row">
+            <div class="field<%= errors.payment_reference ? ' has-error' : '' %>"><label for="j-payref">Transaction / reference ID *</label><input id="j-payref" name="payment_reference" maxlength="100" value="<%= values.payment_reference || '' %>"><% if (errors.payment_reference) { %><p class="err"><%= errors.payment_reference %></p><% } %></div>
+            <div class="field<%= errors.paid_on ? ' has-error' : '' %>"><label for="j-paidon">Date of payment *</label><input id="j-paidon" type="date" name="paid_on" value="<%= values.paid_on || '' %>"><% if (errors.paid_on) { %><p class="err"><%= errors.paid_on %></p><% } %></div>
+          </div>
+          <div class="field<%= errors.proof ? ' has-error' : '' %>">
+            <label for="j-proof">Payment proof * (photo or PDF of the receipt or screenshot, up to 5 MB)</label>
+            <input id="j-proof" type="file" name="proof" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" required>
+            <% if (errors.proof) { %><p class="err"><%= errors.proof %></p><% } %>
+          </div>
+          <div class="field<%= errors.declaration ? ' has-error' : '' %>">
+            <label class="check"><input type="checkbox" name="declaration"> I confirm the information is accurate, I agree to the Alliance’s code of conduct, and I consent to the Alliance storing these details to process my membership.</label>
+            <% if (errors.declaration) { %><p class="err"><%= errors.declaration %></p><% } %>
+          </div>
+          <input type="hidden" name="t" value="<%= t %>">
+          <div class="hp" aria-hidden="true"><label>Fax <input type="text" name="fax" tabindex="-1" autocomplete="off"></label></div>
+          <p class="form-note"><%- icon('lock', 'icon icon-sm') %> Do not send card numbers, banking passwords or OTPs. Keep your reference ID to check your status later.</p>
+          <button class="btn btn-red" type="submit">Submit application</button>
+        </form>
+      </div>
+
+      <aside class="side-card" aria-labelledby="pay-h">
+        <h2 id="pay-h">How to pay</h2>
+        <ol class="steps">
+          <li>Pay the fee for your membership type.</li>
+          <li>Scan the QR code, or use the account details below.</li>
+          <li>Upload a photo or PDF of the receipt with your application.</li>
+          <li>We verify the payment and issue your membership number by email.</li>
+        </ol>
+        <% if (s.payment_qr && safeUrl(s.payment_qr) !== '#') { %>
+          <figure class="qr-box"><img src="<%= safeUrl(s.payment_qr) %>" alt="Payment QR code for Cyber Security Alliance Nepal membership fees" width="220" height="220" loading="lazy"><figcaption class="muted small">Scan to pay</figcaption></figure>
+        <% } else { %>
+          <p class="muted small">The payment QR code is not available yet. Please contact us for payment details.</p>
+        <% } %>
+        <% if (s.payment_instructions) { %><div class="prose payment-details"><%- md(s.payment_instructions) %></div><% } %>
+        <p class="small muted">Questions? <a href="/contact">Contact us</a>. Already applied? <a href="/join/status">Check your status</a>.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+<%- include('partials/footer') %>

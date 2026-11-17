@@ -1,0 +1,18 @@
+<%- include('partials/header') %>
+<%- include('partials/page-hero', { heading: info.title, kicker: 'Resources for you', lead: info.lead }) %>
+<section class="section">
+  <div class="container">
+    <div class="tabs" role="navigation" aria-label="Audience">
+      <a href="/for/individuals"<% if (audience === 'individuals') { %> aria-current="page"<% } %>>Individuals</a>
+      <a href="/for/businesses"<% if (audience === 'businesses') { %> aria-current="page"<% } %>>Businesses</a>
+      <a href="/for/organizations"<% if (audience === 'organizations') { %> aria-current="page"<% } %>>Organisations</a>
+    </div>
+    <h2 class="h-sub">Recommended resources</h2>
+    <%- include('partials/resource-list', { resources: resources }) %>
+    <% if (programs.length) { %>
+    <h2 class="h-sub">Programs for you</h2>
+    <div class="program-grid"><% programs.forEach(function (p) { %><a class="program-card" href="/programs/<%= p.slug %>"><span class="program-icon"><%- icon(p.icon) %></span><h3><%= p.title %></h3><p><%= p.summary %></p></a><% }) %></div>
+    <% } %>
+  </div>
+</section>
+<%- include('partials/footer') %>

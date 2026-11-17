@@ -1,0 +1,36 @@
+{
+  "name": "csan-website",
+  "version": "1.0.0",
+  "description": "Cyber Security Alliance Nepal - public website and secure admin CMS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:public": "node server.js public",
+    "start:admin": "node server.js admin",
+    "setup": "node src/seed.js",
+    "reset-password": "node src/cli-reset.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "audit": "npm audit --omit=dev"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "ejs": "^7.0.2",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.7.4",
+    "express-session": "^1.19.0",
+    "helmet": "^8.3.0",
+    "marked": "^18.2.0",
+    "multer": "^2.5.0",
+    "qrcode": "^1.5.4",
+    "sanitize-html": "^2.18.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20.12"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/montserrat": "^5.3.0"
+  }
+}

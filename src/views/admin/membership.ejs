@@ -1,0 +1,69 @@
+<%- include('partials/head') %>
+<div class="page-head"><div><p class="crumb"><a href="/memberships">Memberships</a></p><h1><%= row.reference %> · <%= row.full_name %></h1>
+  <p class="muted"><%= tier.label %> membership · NPR <%= Number(row.fee).toLocaleString('en-US') %> · <span class="badge badge-<%= row.status %>"><%= row.status %></span></p></div></div>
+
+<% if (row.status === 'approved') { %>
+  <section class="panel"><h2>Membership issued</h2><p class="membership-number"><%= row.membership_number %></p><p class="muted small">Issued <%= row.decided_at %> UTC by <%= row.decided_by %>.</p></section>
+<% } else if (row.status === 'rejected') { %>
+  <section class="panel"><h2>Rejected</h2><p><%= row.decision_note %></p><p class="muted small">By <%= row.decided_by %> at <%= row.decided_at %> UTC. The applicant may upload a corrected proof.</p></section>
+<% } %>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>Applicant</h2>
+    <dl class="dl">
+      <dt>Full name</dt><dd><%= row.full_name %></dd>
+      <dt>Date of birth</dt><dd><%= row.date_of_birth %></dd>
+      <dt>Email</dt><dd><a href="mailto:<%= encodeURIComponent(row.email).replace(/%40/g, '@') %>"><%= row.email %></a></dd>
+      <dt>Phone</dt><dd><%= row.phone %></dd>
+      <dt>Address</dt><dd><%= row.address %></dd>
+      <dt>City / district</dt><dd><%= row.city %></dd>
+      <dt>Website</dt><dd><% if (row.website) { %><a href="<%= safeUrl(row.website) %>" rel="noopener noreferrer nofollow" target="_blank"><%= row.website %></a><% } else { %>—<% } %></dd>
+    </dl>
+  </section>
+  <section class="panel">
+    <h2>Organisation &amp; membership</h2>
+    <dl class="dl">
+      <dt>Membership type</dt><dd><%= tier.label %></dd>
+      <dt>Institution / company</dt><dd><%= row.organisation || '—' %></dd>
+      <dt>Job title</dt><dd><%= row.designation || '—' %></dd>
+      <dt>Student ID</dt><dd><%= row.student_id || '—' %></dd>
+      <dt>Company registration no.</dt><dd><%= row.company_reg_no || '—' %></dd>
+      <dt>Interests</dt><dd><%= row.interests || '—' %></dd>
+      <dt>Motivation</dt><dd><%= row.motivation || '—' %></dd>
+    </dl>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Payment</h2>
+  <dl class="dl">
+    <dt>Fee at application</dt><dd>NPR <%= Number(row.fee).toLocaleString('en-US') %></dd>
+    <dt>Transaction / reference ID</dt><dd><code><%= row.payment_reference %></code></dd>
+    <dt>Date of payment</dt><dd><%= row.paid_on %></dd>
+    <dt>Payment proof</dt><dd><a class="btn btn-sm" href="/memberships/<%= row.id %>/proof" target="_blank" rel="noopener noreferrer">Open proof</a> <span class="muted small">Opening the proof is recorded in the audit log.</span></dd>
+  </dl>
+  <p class="help">Check the amount, the transaction ID and the date against the proof before issuing a membership.</p>
+</section>
+
+<% if (row.status !== 'approved') { %>
+<div class="grid-2">
+  <section class="panel">
+    <h2>Verify and issue</h2>
+    <p class="muted">Only issue a membership once the payment proof matches the fee and reference above.</p>
+    <form method="post" action="/memberships/<%= row.id %>/approve" data-confirm="Confirm the payment and issue membership <%= row.reference %>?">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button class="btn btn-primary" type="submit">Payment verified: issue membership</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Reject proof</h2>
+    <form method="post" action="/memberships/<%= row.id %>/reject" data-confirm="Reject this application? The applicant will see your reason.">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="field"><label for="m-note">Reason shown to the applicant *</label><textarea id="m-note" name="decision_note" rows="3" maxlength="500" required placeholder="e.g. The amount on the receipt does not match the fee."></textarea></div>
+      <button class="btn btn-danger" type="submit">Reject application</button>
+    </form>
+  </section>
+</div>
+<% } %>
+<%- include('partials/foot') %>

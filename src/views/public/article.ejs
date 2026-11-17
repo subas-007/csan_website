@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+<section class="page-hero page-hero-article">
+  <div class="hero-grid-bg" aria-hidden="true"></div>
+  <div class="container narrow">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/news">News</a></nav>
+    <p class="article-meta"><span class="tag tag-light"><%= article.category %></span><time datetime="<%= article.published_at %>"><%= fmtDate(article.published_at, { year: 'numeric', month: 'long', day: 'numeric' }) %></time><% if (article.author) { %><span>· <%= article.author %></span><% } %></p>
+    <h1><%= article.title %></h1>
+    <% if (article.excerpt) { %><p class="lead"><%= article.excerpt %></p><% } %>
+  </div>
+</section>
+<section class="section">
+  <div class="container narrow">
+    <% if (article.cover_image) { %><img class="article-cover" src="<%= safeUrl(article.cover_image) %>" alt=""><% } %>
+    <article class="prose"><%- md(article.body) %></article>
+  </div>
+</section>
+<% if (related.length) { %>
+<section class="section section-tint"><div class="container">
+  <div class="section-head"><div><h2>Related reading</h2></div></div>
+  <div class="card-grid card-grid-3"><%- include('partials/cards', { items: related, kind: 'article' }) %></div>
+</div></section>
+<% } %>
+<%- include('partials/footer') %>

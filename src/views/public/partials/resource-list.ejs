@@ -1,0 +1,15 @@
+<% if (resources.length) { %>
+<div class="resource-grid">
+  <% resources.forEach(function (r) { var href = r.file || r.url; var ext = /^https?:/.test(href); %>
+  <a class="resource-card" href="<%= safeUrl(href) %>"<% if (ext) { %> rel="noopener noreferrer" target="_blank"<% } %><% if (r.file) { %> download<% } %>>
+    <span class="resource-icon"><%- icon(r.file ? 'file' : 'book') %></span>
+    <span class="resource-body">
+      <span class="resource-meta"><span class="tag"><%= r.type %></span><% if (r.audience !== 'all') { %><span class="muted"><%= r.audience %></span><% } %></span>
+      <span class="resource-title"><%= r.title %></span>
+      <span class="resource-sum"><%= r.summary %></span>
+    </span>
+    <span class="resource-go"><%- icon(ext ? 'external' : 'arrow', 'icon icon-sm') %></span>
+  </a>
+  <% }) %>
+</div>
+<% } else { %><p class="empty">No resources yet — check back soon.</p><% } %>

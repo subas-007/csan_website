@@ -1,0 +1,43 @@
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <img src="/static/img/logo-sm.png" alt="<%= s.site_name %> logo" width="72" height="72" loading="lazy">
+      <p class="footer-name"><%= s.site_name %></p>
+      <p class="muted"><%= s.tagline %></p>
+      <% if (socials.length) { %>
+      <div class="socials">
+        <% socials.forEach(function (x) { %><a href="<%= x[1] %>" rel="noopener noreferrer" target="_blank" aria-label="<%= x[0] %>"><%- icon(x[0]) %></a><% }) %>
+      </div>
+      <% } %>
+    </div>
+    <div>
+      <h3>Explore</h3>
+      <ul>
+        <li><a href="/about">About us</a></li><li><a href="/programs">Programs</a></li>
+        <li><a href="/news">News &amp; Insights</a></li><li><a href="/events">Events</a></li><li><a href="/resources">Resources</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Get help</h3>
+      <ul>
+        <li><a href="/for/individuals">For individuals</a></li><li><a href="/for/businesses">For businesses</a></li>
+        <li><a href="/for/organizations">For organisations</a></li><li><a href="/news?category=Advisory">Security advisories</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Contact</h3>
+      <ul class="contact-list">
+        <% if (s.address) { %><li><%- icon('pin', 'icon icon-sm') %><span><%= s.address %></span></li><% } %>
+        <% if (s.contact_email) { %><li><%- icon('mail', 'icon icon-sm') %><a href="mailto:<%= s.contact_email %>"><%= s.contact_email %></a></li><% } %>
+        <% if (s.contact_phone) { %><li><%- icon('phone', 'icon icon-sm') %><span><%= s.contact_phone %></span></li><% } %>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <p>&copy; <%= year %> <%= s.site_name %>. All rights reserved.</p>
+    <p><a href="/.well-known/security.txt">Report a vulnerability</a> · <a href="/sitemap.xml">Sitemap</a></p>
+  </div>
+</footer>
+</body>
+</html>

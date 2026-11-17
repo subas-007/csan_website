@@ -1,0 +1,21 @@
+<%- include('partials/header') %>
+<%- include('partials/page-hero', { heading: event.title, crumb: ['/events', 'Events'], lead: event.summary }) %>
+<section class="section">
+  <div class="container detail-grid">
+    <article class="prose">
+      <% if (event.cover_image) { %><img class="article-cover" src="<%= safeUrl(event.cover_image) %>" alt=""><% } %>
+      <%- md(event.body) %>
+    </article>
+    <aside class="side-card">
+      <h2>Event details</h2>
+      <ul class="detail-list">
+        <li><%- icon('calendar', 'icon icon-sm') %><span><%= fmtDate(event.starts_at, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %><% if (fmtTime(event.starts_at)) { %><br><%= fmtTime(event.starts_at) %><% if (event.ends_at) { %> – <%= fmtTime(event.ends_at) %><% } %><% } %></span></li>
+        <% if (event.location) { %><li><%- icon('pin', 'icon icon-sm') %><span><%= event.location %></span></li><% } %>
+        <li><%- icon('globe', 'icon icon-sm') %><span><%= event.mode %></span></li>
+      </ul>
+      <% if (event.registration_url) { %><a class="btn btn-red btn-block" href="<%= safeUrl(event.registration_url) %>" rel="noopener noreferrer" target="_blank">Register now</a>
+      <% } else { %><a class="btn btn-blue btn-block" href="/contact?topic=event">Enquire about this event</a><% } %>
+    </aside>
+  </div>
+</section>
+<%- include('partials/footer') %>

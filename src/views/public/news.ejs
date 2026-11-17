@@ -1,0 +1,22 @@
+<%- include('partials/header') %>
+<%- include('partials/page-hero', { heading: 'News & Insights', kicker: 'Latest', lead: 'Announcements, security advisories, guides and analysis from the Alliance.' }) %>
+<section class="section">
+  <div class="container">
+    <div class="tabs" role="navigation" aria-label="Filter by category">
+      <a href="/news"<% if (!category) { %> aria-current="page"<% } %>>All</a>
+      <% categories.forEach(function (c) { %><a href="/news?category=<%= encodeURIComponent(c) %>"<% if (category === c) { %> aria-current="page"<% } %>><%= c %></a><% }) %>
+    </div>
+    <% if (articles.length) { %>
+      <div class="card-grid card-grid-3"><%- include('partials/cards', { items: articles, kind: 'article' }) %></div>
+      <% if (pages > 1) { %>
+      <nav class="pager" aria-label="Pagination">
+        <% var base = '/news?' + (category ? 'category=' + encodeURIComponent(category) + '&' : ''); %>
+        <% if (page > 1) { %><a href="<%= base %>page=<%= page - 1 %>">&larr; Newer</a><% } %>
+        <span>Page <%= page %> of <%= pages %></span>
+        <% if (page < pages) { %><a href="<%= base %>page=<%= page + 1 %>">Older &rarr;</a><% } %>
+      </nav>
+      <% } %>
+    <% } else { %><p class="empty">No articles in this category yet.</p><% } %>
+  </div>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,14 @@
+<%- include('partials/head') %>
+<div class="page-head"><div><h1>Users</h1><p class="muted">Administrators manage everything; editors manage content and messages.</p></div><a class="btn btn-primary" href="/users/new">+ New user</a></div>
+<div class="panel panel-flush">
+<table class="table"><thead><tr><th>User</th><th>Role</th><th>MFA</th><th>Status</th><th>Last sign-in</th></tr></thead><tbody>
+<% rows.forEach(function (u) { %>
+<tr><td><a class="row-title" href="/users/<%= u.id %>"><%= u.name %></a><br><span class="muted small"><%= u.username %></span></td>
+<td><span class="badge badge-<%= u.role %>"><%= u.role %></span></td>
+<td><%= u.mfa_enabled ? 'On' : 'Off' %></td>
+<td><% if (!u.active) { %><span class="badge badge-draft">inactive</span><% } else if (u.locked_until > now) { %><span class="badge badge-locked">locked</span><% } else { %><span class="badge badge-published">active</span><% } %></td>
+<td><%= u.last_login_at || '—' %></td></tr>
+<% }) %>
+</tbody></table>
+</div>
+<%- include('partials/foot') %>

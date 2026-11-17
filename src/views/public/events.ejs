@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+<%- include('partials/page-hero', { heading: 'Events', kicker: 'Learn & connect', lead: 'Summits, workshops and webinars for Nepal’s security community and the public.' }) %>
+<section class="section">
+  <div class="container">
+    <h2 class="h-sub">Upcoming</h2>
+    <% if (upcoming.length) { %><div class="card-grid card-grid-3"><%- include('partials/cards', { items: upcoming, kind: 'event' }) %></div>
+    <% } else { %><p class="empty">No upcoming events right now. Subscribe to our newsletter to hear first.</p><% } %>
+    <% if (past.length) { %>
+    <h2 class="h-sub">Past events</h2>
+    <div class="card-grid card-grid-3 past"><%- include('partials/cards', { items: past, kind: 'event' }) %></div>
+    <% } %>
+  </div>
+</section>
+<%- include('partials/footer') %>

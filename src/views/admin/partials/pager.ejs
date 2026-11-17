@@ -1,0 +1,7 @@
+<% if (pages > 1) { %>
+<nav class="pager" aria-label="Pagination">
+  <% if (page > 1) { %><a href="<%= base %>page=<%= page - 1 %>">&larr; Previous</a><% } %>
+  <span>Page <%= page %> of <%= pages %></span>
+  <% if (page < pages) { %><a href="<%= base %>page=<%= page + 1 %>">Next &rarr;</a><% } %>
+</nav>
+<% } %>

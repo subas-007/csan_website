@@ -1,0 +1,8 @@
+<%- include('partials/head') %>
+<div class="page-head"><h1><%= title %></h1></div>
+<section class="panel narrow">
+  <p>Share these credentials with <strong><%= username %></strong> through a secure channel. The password is shown <strong>only once</strong> and must be changed at first sign-in.</p>
+  <dl class="dl"><dt>Username</dt><dd><code><%= username %></code></dd><dt>One-time password</dt><dd><code class="secret"><%= tempPassword %></code></dd></dl>
+  <a class="btn btn-primary" href="/users">Back to users</a>
+</section>
+<%- include('partials/foot') %>

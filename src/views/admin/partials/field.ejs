@@ -1,0 +1,39 @@
+<%# Renders one form field. Expects: f (definition), v (value), err (message) %>
+<% var id = 'f-' + f.name; %>
+<div class="field field-<%= f.type %><%= err ? ' has-error' : '' %>">
+  <% if (f.type === 'checkbox') { %>
+    <label class="check"><input type="checkbox" id="<%= id %>" name="<%= f.name %>"<% if (v == 1) { %> checked<% } %>> <%= f.label %></label>
+  <% } else { %>
+    <label for="<%= id %>"><%= f.label %><% if (f.required) { %> <span class="req" aria-hidden="true">*</span><% } %></label>
+    <% if (f.type === 'textarea') { %>
+      <textarea id="<%= id %>" name="<%= f.name %>" rows="3"<% if (f.max) { %> maxlength="<%= f.max %>"<% } %><% if (f.required) { %> required<% } %>><%= v %></textarea>
+    <% } else if (f.type === 'markdown') { %>
+      <div class="md-toolbar" data-for="<%= id %>">
+        <button type="button" data-md="h2">H2</button><button type="button" data-md="bold"><b>B</b></button><button type="button" data-md="italic"><i>I</i></button>
+        <button type="button" data-md="link">Link</button><button type="button" data-md="ul">• List</button><button type="button" data-md="quote">“ Quote</button>
+        <span class="md-hint">Markdown supported. Raw HTML is removed for security.</span>
+      </div>
+      <textarea id="<%= id %>" class="md" name="<%= f.name %>" rows="16"<% if (f.max) { %> maxlength="<%= f.max %>"<% } %>><%= v %></textarea>
+    <% } else if (f.type === 'select') { %>
+      <select id="<%= id %>" name="<%= f.name %>"<% if (f.required) { %> required<% } %>>
+        <% if (!f.required) { %><option value="">—</option><% } %>
+        <% f.options.forEach(function (o) { %><option value="<%= o %>"<% if (String(v) === o) { %> selected<% } %>><%= o.charAt(0).toUpperCase() + o.slice(1) %></option><% }) %>
+      </select>
+    <% } else if (f.type === 'image' || f.type === 'file') { %>
+      <% if (v) { %>
+        <div class="current-file">
+          <% if (/\.(jpg|png|gif|webp)$/.test(v)) { %><img src="<%= safeUrl(v) %>" alt="Current <%= f.label.toLowerCase() %>"><% } else { %><a href="<%= safeUrl(v) %>"><%- icon('file', 'icon icon-sm') %> <%= v.split('/').pop() %></a><% } %>
+          <label class="check"><input type="checkbox" name="remove_<%= f.name %>"> Remove</label>
+        </div>
+      <% } %>
+      <input type="file" id="<%= id %>" name="<%= f.name %>" accept="<%= f.type === 'image' ? 'image/jpeg,image/png,image/webp,image/gif' : 'application/pdf,image/jpeg,image/png,image/webp' %>" data-preview>
+    <% } else { %>
+      <input id="<%= id %>" name="<%= f.name %>" value="<%= v %>"
+        type="<%= { date: 'date', datetime: 'datetime-local', number: 'number', email: 'email', url: 'text' }[f.type] || 'text' %>"
+        <% if (f.max) { %> maxlength="<%= f.max %>"<% } %><% if (f.type === 'number') { %> min="<%= f.min %>" max="<%= f.max %>" step="1"<% } %>
+        <% if (f.type === 'url') { %> inputmode="url" placeholder="https://… or /path"<% } %><% if (f.required) { %> required<% } %>>
+    <% } %>
+  <% } %>
+  <% if (f.help) { %><p class="help"><%= f.help %></p><% } %>
+  <% if (err) { %><p class="err"><%= err %></p><% } %>
+</div>

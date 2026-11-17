@@ -1,0 +1,17 @@
+<%- include('partials/bare-head') %>
+<body class="auth">
+<main class="auth-card">
+  <img src="/static/img/logo.png" alt="Cyber Security Alliance Nepal" width="96" height="96">
+  <h1>Admin sign in</h1>
+  <p class="muted">Authorised personnel only. All activity is logged.</p>
+  <% if (flash) { %><div class="flash flash-<%= flash.type %>"><%= flash.text %></div><% } %>
+  <% if (error) { %><div class="flash flash-error" role="alert"><%= error %></div><% } %>
+  <form method="post" action="/login" class="stack" autocomplete="on">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field"><label for="u">Username</label><input id="u" name="username" value="<%= username %>" required maxlength="64" autocomplete="username" autofocus></div>
+    <div class="field"><label for="p">Password</label><input id="p" type="password" name="password" required maxlength="256" autocomplete="current-password"></div>
+    <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+  </form>
+</main>
+</body>
+</html>

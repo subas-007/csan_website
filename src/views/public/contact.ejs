@@ -1,0 +1,35 @@
+<%- include('partials/header') %>
+<%- include('partials/page-hero', { heading: 'Contact us', kicker: 'Get in touch', lead: 'Questions about partnerships, programs, events or the media? We would love to hear from you. To become a member, use the Join the Alliance page.' }) %>
+<section class="section">
+  <div class="container contact-grid">
+    <div>
+      <% if (sent) { %>
+        <div class="notice notice-ok" role="status"><%- icon('check', 'icon icon-sm') %> Thank you. Your message has been received and we will reply soon.</div>
+      <% } else { %>
+      <form class="form" method="post" action="/contact" novalidate>
+        <div class="form-row">
+          <div class="field<%= errors.name ? ' has-error' : '' %>"><label for="c-name">Full name *</label><input id="c-name" name="name" required maxlength="120" value="<%= values.name || '' %>" autocomplete="name"><% if (errors.name) { %><p class="err"><%= errors.name %></p><% } %></div>
+          <div class="field<%= errors.email ? ' has-error' : '' %>"><label for="c-email">Email *</label><input id="c-email" type="email" name="email" required maxlength="254" value="<%= values.email || '' %>" autocomplete="email"><% if (errors.email) { %><p class="err"><%= errors.email %></p><% } %></div>
+        </div>
+        <div class="field"><label for="c-org">Organisation</label><input id="c-org" name="organization" maxlength="160" value="<%= values.organization || '' %>" autocomplete="organization"></div>
+        <div class="field<%= errors.subject ? ' has-error' : '' %>"><label for="c-subject">Subject *</label><input id="c-subject" name="subject" required maxlength="160" value="<%= values.subject || '' %>"><% if (errors.subject) { %><p class="err"><%= errors.subject %></p><% } %></div>
+        <div class="field<%= errors.message ? ' has-error' : '' %>"><label for="c-message">Message *</label><textarea id="c-message" name="message" rows="6" required maxlength="5000"><%= values.message || '' %></textarea><% if (errors.message) { %><p class="err"><%= errors.message %></p><% } %></div>
+        <input type="hidden" name="t" value="<%= formToken() %>">
+        <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <p class="form-note"><%- icon('lock', 'icon icon-sm') %> Please do not send passwords or sensitive incident data through this form.</p>
+        <button class="btn btn-red" type="submit">Send message</button>
+      </form>
+      <% } %>
+    </div>
+    <aside class="side-card">
+      <h2>Reach us</h2>
+      <ul class="detail-list">
+        <% if (s.address) { %><li><%- icon('pin', 'icon icon-sm') %><span><%= s.address %></span></li><% } %>
+        <% if (s.contact_email) { %><li><%- icon('mail', 'icon icon-sm') %><a href="mailto:<%= s.contact_email %>"><%= s.contact_email %></a></li><% } %>
+        <% if (s.contact_phone) { %><li><%- icon('phone', 'icon icon-sm') %><span><%= s.contact_phone %></span></li><% } %>
+      </ul>
+      <div class="side-alert"><%- icon('alert', 'icon icon-sm') %><p><strong>Experiencing a cyber incident?</strong> Contact your bank immediately if money is involved, and report cybercrime to the Nepal Police Cyber Bureau.</p></div>
+    </aside>
+  </div>
+</section>
+<%- include('partials/footer') %>

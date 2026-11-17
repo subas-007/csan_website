@@ -1,0 +1,10 @@
+<%- include('partials/head') %>
+<div class="page-head"><div><h1>Newsletter subscribers</h1><p class="muted"><%= total %> total<%= total > 500 ? ' (showing latest 500)' : '' %></p></div><a class="btn" href="/subscribers.csv">Export CSV</a></div>
+<div class="panel panel-flush">
+<% if (rows.length) { %>
+<table class="table"><thead><tr><th>Email</th><th>Subscribed</th><th class="actions-col"><span class="sr-only">Actions</span></th></tr></thead><tbody>
+<% rows.forEach(function (s) { %><tr><td><%= s.email %></td><td><%= s.created_at %> UTC</td><td class="actions-col"><form method="post" action="/subscribers/<%= s.id %>/delete" data-confirm="Remove this subscriber?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger-ghost" type="submit">Remove</button></form></td></tr><% }) %>
+</tbody></table>
+<% } else { %><p class="empty">No subscribers yet.</p><% } %>
+</div>
+<%- include('partials/foot') %>

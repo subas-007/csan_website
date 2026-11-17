@@ -1,0 +1,16 @@
+<%- include('partials/bare-head') %>
+<body class="auth">
+<main class="auth-card">
+  <span class="auth-icon"><%- icon('key') %></span>
+  <h1>Two-factor verification</h1>
+  <p class="muted">Enter the 6-digit code from your authenticator app.</p>
+  <% if (error) { %><div class="flash flash-error" role="alert"><%= error %></div><% } %>
+  <form method="post" action="/login/mfa" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field"><label for="c">Authentication code</label><input id="c" class="otp" name="code" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" required autocomplete="one-time-code" autofocus></div>
+    <button class="btn btn-primary btn-block" type="submit">Verify</button>
+  </form>
+  <p class="small"><a href="/login">Start over</a></p>
+</main>
+</body>
+</html>

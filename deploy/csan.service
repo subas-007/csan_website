@@ -1,0 +1,29 @@
+# systemd unit - copy to /etc/systemd/system/csan.service, then: systemctl enable --now csan
+[Unit]
+Description=Cyber Security Alliance Nepal website + CMS
+After=network.target
+
+[Service]
+Type=simple
+User=csan
+Group=csan
+WorkingDirectory=/opt/csan
+EnvironmentFile=/opt/csan/.env
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/csan/data /opt/csan/uploads
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

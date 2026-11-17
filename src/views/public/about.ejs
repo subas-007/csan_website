@@ -1,0 +1,49 @@
+<%- include('partials/header') %>
+<%- include('partials/page-hero', { heading: 'About the Alliance', kicker: 'Who we are', lead: s.tagline }) %>
+<section class="section">
+  <div class="container about-grid">
+    <div class="prose"><%- md(s.about_intro) %></div>
+    <div class="mv">
+      <div class="mv-card mv-blue"><span class="mv-icon"><%- icon('shield') %></span><h2>Our mission</h2><p><%= s.mission %></p></div>
+      <div class="mv-card mv-red"><span class="mv-icon"><%- icon('globe') %></span><h2>Our vision</h2><p><%= s.vision %></p></div>
+    </div>
+  </div>
+</section>
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-head"><div><p class="kicker">How we work</p><h2>Our principles</h2></div></div>
+    <div class="program-grid">
+      <div class="program-card static"><span class="program-icon"><%- icon('users') %></span><h3>Collaboration</h3><p>Security improves fastest when sectors share knowledge openly and in good faith.</p></div>
+      <div class="program-card static"><span class="program-icon"><%- icon('lock') %></span><h3>Trust &amp; confidentiality</h3><p>Shared intelligence is handled under clear rules such as the Traffic Light Protocol.</p></div>
+      <div class="program-card static"><span class="program-icon"><%- icon('check') %></span><h3>Practical action</h3><p>We focus on free, measurable steps that reduce real-world risk for Nepal.</p></div>
+    </div>
+  </div>
+</section>
+<% if (team.length) { %>
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><p class="kicker">People</p><h2>Leadership</h2></div></div>
+    <div class="team-grid">
+      <% team.forEach(function (m) { %>
+      <article class="team-card">
+        <div class="team-photo"><% if (m.photo) { %><img src="<%= safeUrl(m.photo) %>" alt="<%= m.name %>" loading="lazy"><% } else { %><%- icon('user') %><% } %></div>
+        <h3><%= m.name %></h3><p class="team-role"><%= m.role %></p>
+        <% if (m.bio) { %><p class="team-bio"><%= m.bio %></p><% } %>
+        <% if (/^https:\/\//.test(m.linkedin)) { %><a class="team-link" href="<%= m.linkedin %>" rel="noopener noreferrer" target="_blank" aria-label="<%= m.name %> on LinkedIn"><%- icon('linkedin', 'icon icon-sm') %></a><% } %>
+      </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+<% if (partners.length) { %>
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-head"><div><p class="kicker">Network</p><h2>Partners &amp; members</h2></div></div>
+    <ul class="partner-grid">
+      <% partners.forEach(function (p) { %><li><a class="partner" href="<%= safeUrl(p.website) %>" rel="noopener noreferrer" target="_blank" title="<%= p.name %>"><% if (p.logo) { %><img src="<%= safeUrl(p.logo) %>" alt="<%= p.name %>" loading="lazy"><% } else { %><span><%= p.name %></span><% } %></a></li><% }) %>
+    </ul>
+  </div>
+</section>
+<% } %>
+<%- include('partials/footer') %>

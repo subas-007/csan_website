@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+<%- include('partials/page-hero', { heading: 'Our programs', kicker: 'What we do', lead: 'Free, practical initiatives for citizens, businesses and institutions across Nepal.' }) %>
+<section class="section">
+  <div class="container">
+    <% if (programs.length) { %>
+    <div class="program-grid">
+      <% programs.forEach(function (p) { %>
+      <a class="program-card" href="/programs/<%= p.slug %>"><span class="program-icon"><%- icon(p.icon) %></span><h3><%= p.title %></h3><p><%= p.summary %></p><span class="read-more">Learn more <%- icon('arrow', 'icon icon-sm') %></span></a>
+      <% }) %>
+    </div>
+    <% } else { %><p class="empty">Programs will be published soon.</p><% } %>
+  </div>
+</section>
+<%- include('partials/footer') %>

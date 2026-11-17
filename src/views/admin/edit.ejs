@@ -1,0 +1,35 @@
+<%- include('partials/head') %>
+<div class="page-head">
+  <div><p class="crumb"><a href="/c/<%= typeName %>"><%= t.label %></a></p><h1><%= item ? (item.title || item.name) : title %></h1></div>
+  <% if (item && item.slug && item.status === 'published') { var pub = { articles: '/news/', events: '/events/', programs: '/programs/' }[typeName]; if (pub) { %>
+    <a class="btn" href="<%= publicOrigin + pub + item.slug %>" target="_blank" rel="noopener noreferrer"><%- icon('external', 'icon icon-sm') %> View live</a>
+  <% } } %>
+</div>
+<% if (Object.keys(errors).length) { %><div class="flash flash-error" role="alert">Please correct the highlighted fields.</div><% } %>
+<form method="post" action="/c/<%= typeName %><%= item ? '/' + item.id : '' %>" enctype="multipart/form-data" class="edit-form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="edit-main panel">
+    <% t.fields.filter(function (f) { return ['text','textarea','markdown'].includes(f.type); }).forEach(function (f) { %>
+      <%- include('partials/field', { f: f, v: values[f.name] == null ? '' : values[f.name], err: errors[f.name] }) %>
+    <% }) %>
+  </div>
+  <aside class="edit-side">
+    <div class="panel">
+      <% t.fields.filter(function (f) { return !['text','textarea','markdown'].includes(f.type); }).forEach(function (f) { %>
+        <%- include('partials/field', { f: f, v: values[f.name] == null ? '' : values[f.name], err: errors[f.name] }) %>
+      <% }) %>
+      <% if (item && item.slug) { %>
+        <div class="field"><label>URL slug</label><code class="slug"><%= item.slug %></code><label class="check"><input type="checkbox" name="regenerate_slug"> Regenerate from title</label></div>
+      <% } %>
+      <button class="btn btn-primary btn-block" type="submit">Save</button>
+    </div>
+    <% if (item) { %><p class="muted small">Created <%= item.created_at %> UTC<br>Updated <%= item.updated_at %> UTC</p><% } %>
+  </aside>
+</form>
+<% if (item) { %>
+<form method="post" action="/c/<%= typeName %>/<%= item.id %>/delete" class="danger-zone" data-confirm="Delete this <%= t.singular.toLowerCase() %> permanently? This cannot be undone.">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <button class="btn btn-danger" type="submit">Delete <%= t.singular.toLowerCase() %></button>
+</form>
+<% } %>
+<%- include('partials/foot') %>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= pageTitle ? pageTitle + ' | ' : '' %><%= s.site_name || 'Cyber Security Alliance Nepal' %></title>
+<meta name="description" content="<%= metaDescription %>">
+<link rel="canonical" href="<%= canonical %>">
+<meta property="og:title" content="<%= pageTitle || s.site_name %>">
+<meta property="og:description" content="<%= metaDescription %>">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/static/img/logo.png">
+<meta name="theme-color" content="#0b2f63">
+<link rel="icon" type="image/png" href="/static/img/favicon.png">
+<link rel="preload" href="/static/fonts/montserrat-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/site.css">
+<script src="/static/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<% if (s.announcement) { %>
+<div class="announce"><div class="container"><span class="announce-dot"></span><%= s.announcement %><% if (s.announcement_url) { %> <a href="<%= safeUrl(s.announcement_url) %>">Learn more <%- icon('arrow', 'icon icon-sm') %></a><% } %></div></div>
+<% } %>
+<header class="site-header" id="top">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="<%= s.site_name %> home">
+      <img src="/static/img/logo-sm.png" alt="" width="52" height="52">
+      <span class="brand-text"><span class="brand-top">Cyber Security</span><span class="brand-bottom">Alliance <em>Nepal</em></span></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu"><%- icon('menu') %></button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <% [['/about','About'],['/programs','Programs'],['/news','News & Insights'],['/events','Events'],['/resources','Resources'],['/contact','Contact']].forEach(function (item) { %>
+        <a href="<%= item[0] %>"<% if (path === item[0] || path.startsWith(item[0] + '/')) { %> aria-current="page"<% } %>><%= item[1] %></a>
+      <% }) %>
+      <a class="btn btn-red btn-sm nav-cta" href="/join">Join the Alliance</a>
+    </nav>
+  </div>
+</header>
+<main id="main">

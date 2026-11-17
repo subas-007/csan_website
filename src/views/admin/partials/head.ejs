@@ -1,0 +1,34 @@
+<%- include('bare-head') %>
+<body class="admin">
+<a class="skip-link" href="#content">Skip to content</a>
+<aside class="sidebar" id="sidebar">
+  <a class="sb-brand" href="/"><img src="/static/img/logo-sm.png" alt="" width="40" height="40"><span>CSAN <strong>Admin</strong></span></a>
+  <nav aria-label="Admin">
+    <a href="/"<% if (path === '/') { %> aria-current="page"<% } %>><%- icon('home', 'icon icon-sm') %> Dashboard</a>
+    <p class="sb-label">Content</p>
+    <% Object.keys(types).forEach(function (k) { %>
+      <a href="/c/<%= k %>"<% if (path.startsWith('/c/' + k)) { %> aria-current="page"<% } %>><%- icon(types[k].icon, 'icon icon-sm') %> <%= types[k].label %></a>
+    <% }) %>
+    <p class="sb-label">Engagement</p>
+    <a href="/messages"<% if (path.startsWith('/messages')) { %> aria-current="page"<% } %>><%- icon('inbox', 'icon icon-sm') %> Messages</a>
+    <% if (user.role === 'admin') { %>
+    <a href="/memberships"<% if (path.startsWith('/memberships')) { %> aria-current="page"<% } %>><%- icon('users', 'icon icon-sm') %> Memberships</a>
+    <a href="/subscribers"<% if (path.startsWith('/subscribers')) { %> aria-current="page"<% } %>><%- icon('mail', 'icon icon-sm') %> Subscribers</a>
+    <p class="sb-label">Administration</p>
+    <a href="/settings"<% if (path.startsWith('/settings')) { %> aria-current="page"<% } %>><%- icon('settings', 'icon icon-sm') %> Site settings</a>
+    <a href="/users"<% if (path.startsWith('/users')) { %> aria-current="page"<% } %>><%- icon('users', 'icon icon-sm') %> Users</a>
+    <a href="/audit"<% if (path.startsWith('/audit')) { %> aria-current="page"<% } %>><%- icon('activity', 'icon icon-sm') %> Audit log</a>
+    <% } %>
+  </nav>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <button class="sb-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation"><%- icon('menu') %></button>
+    <a class="view-site" href="<%= publicOrigin %>" target="_blank" rel="noopener noreferrer"><%- icon('external', 'icon icon-sm') %> View website</a>
+    <div class="topbar-user">
+      <a href="/account" class="who"><span class="avatar"><%= (user.name || user.username).charAt(0).toUpperCase() %></span><span><%= user.name %><small><%= user.role %></small></span></a>
+      <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-icon" type="submit" title="Sign out" aria-label="Sign out"><%- icon('logout', 'icon icon-sm') %></button></form>
+    </div>
+  </header>
+  <main id="content" class="content">
+    <% if (flash) { %><div class="flash flash-<%= flash.type %>" role="status"><%= flash.text %></div><% } %>

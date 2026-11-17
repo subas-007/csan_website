@@ -1,0 +1,56 @@
+<%- include('partials/head') %>
+<div class="page-head"><div><h1>Welcome, <%= user.name %></h1><p class="muted">Manage the Cyber Security Alliance Nepal website.</p></div>
+  <a class="btn btn-primary" href="/c/articles/new">+ New article</a></div>
+
+<% if (!user.mfa_enabled) { %><div class="flash flash-error">Your account does not have two-factor authentication. <a href="/account/mfa">Enable it now</a>.</div><% } %>
+
+<div class="kpis">
+  <% Object.keys(types).forEach(function (k) { %>
+  <a class="kpi" href="/c/<%= k %>"><span class="kpi-icon"><%- icon(types[k].icon, 'icon') %></span><span class="kpi-num"><%= counts[k].total %></span><span class="kpi-label"><%= types[k].label %></span><span class="kpi-sub"><%= counts[k].published || 0 %> published</span></a>
+  <% }) %>
+  <a class="kpi kpi-red" href="/messages"><span class="kpi-icon"><%- icon('inbox', 'icon') %></span><span class="kpi-num"><%= unread %></span><span class="kpi-label">Unread messages</span></a>
+  <% if (user.role === 'admin') { %><a class="kpi kpi-red" href="/memberships?status=pending"><span class="kpi-icon"><%- icon('users', 'icon') %></span><span class="kpi-num"><%= pendingMemberships %></span><span class="kpi-label">Memberships awaiting payment check</span></a><% } %>
+  <% if (user.role === 'admin') { %><a class="kpi" href="/subscribers"><span class="kpi-icon"><%- icon('mail', 'icon') %></span><span class="kpi-num"><%= subscribers %></span><span class="kpi-label">Subscribers</span></a><% } %>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>Recent messages</h2>
+    <% if (recentMessages.length) { %>
+    <ul class="list-plain">
+      <% recentMessages.forEach(function (m) { %><li><a href="/messages/<%= m.id %>"<% if (!m.is_read) { %> class="unread"<% } %>><%= m.subject %></a><span class="muted"><%= m.name %> · <%= fmtDate(m.created_at) %></span></li><% }) %>
+    </ul>
+    <% } else { %><p class="muted">No messages yet.</p><% } %>
+  </section>
+  <section class="panel">
+    <h2>Drafts in progress</h2>
+    <% if (drafts.length) { %>
+    <ul class="list-plain">
+      <% drafts.forEach(function (d) { %><li><a href="/c/<%= d.type %>/<%= d.id %>"><%= d.title %></a><span class="muted"><%= types[d.type].singular %> · updated <%= fmtDate(d.updated_at) %></span></li><% }) %>
+    </ul>
+    <% } else { %><p class="muted">No drafts.</p><% } %>
+  </section>
+</div>
+
+<% if (security) { %>
+<div class="grid-2">
+  <section class="panel">
+    <h2>Security posture</h2>
+    <ul class="checks">
+      <li class="<%= security.requireMfa ? 'ok' : 'warn' %>">MFA mandatory for all CMS users</li>
+      <li class="<%= security.users.every(function (u) { return u.mfa_enabled || !u.active; }) ? 'ok' : 'warn' %>">All active users enrolled in MFA</li>
+      <li class="<%= security.isProd ? 'ok' : 'warn' %>">Running in production mode (HTTPS-only cookies, HSTS)</li>
+      <li class="<%= security.adminBoundLocal ? 'ok' : 'warn' %>">Admin listener bound to loopback (exposed only via reverse proxy/VPN)</li>
+      <li class="<%= security.ipAllowList ? 'ok' : 'warn' %>">Admin IP allow-list configured</li>
+    </ul>
+  </section>
+  <section class="panel">
+    <h2>Recent activity</h2>
+    <ul class="list-plain">
+      <% activity.forEach(function (a) { %><li><span><strong><%= a.username || '—' %></strong> <%= a.action %> <%= a.entity %> <%= a.entity_id %></span><span class="muted"><%= a.created_at %> UTC</span></li><% }) %>
+    </ul>
+    <p><a href="/audit">Full audit log &rarr;</a></p>
+  </section>
+</div>
+<% } %>
+<%- include('partials/foot') %>

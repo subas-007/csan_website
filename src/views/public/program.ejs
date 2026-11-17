@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+<%- include('partials/page-hero', { heading: program.title, crumb: ['/programs', 'Programs'], lead: program.summary }) %>
+<section class="section">
+  <div class="container detail-grid">
+    <article class="prose"><%- md(program.body) %></article>
+    <aside class="side-card">
+      <span class="program-icon"><%- icon(program.icon) %></span>
+      <h2>Get involved</h2>
+      <p>Interested in this program for your community or organisation?</p>
+      <a class="btn btn-red btn-block" href="/contact?topic=program">Contact us</a>
+    </aside>
+  </div>
+</section>
+<% if (others.length) { %>
+<section class="section section-tint"><div class="container">
+  <div class="section-head"><div><h2>Other programs</h2></div></div>
+  <div class="program-grid"><% others.forEach(function (p) { %><a class="program-card" href="/programs/<%= p.slug %>"><span class="program-icon"><%- icon(p.icon) %></span><h3><%= p.title %></h3><p><%= p.summary %></p></a><% }) %></div>
+</div></section>
+<% } %>
+<%- include('partials/footer') %>

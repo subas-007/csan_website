@@ -1,0 +1,12 @@
+<%- include('partials/header') %>
+<%- include('partials/page-hero', { heading: 'Resources', kicker: 'Toolkits & guides', lead: 'Free, practical guidance you can put to work today.' }) %>
+<section class="section">
+  <div class="container">
+    <div class="tabs" role="navigation" aria-label="Filter by audience">
+      <a href="/resources"<% if (!audience) { %> aria-current="page"<% } %>>All</a>
+      <% Object.keys(audiences).forEach(function (k) { %><a href="/resources?audience=<%= k %>"<% if (audience === k) { %> aria-current="page"<% } %>><%= k.charAt(0).toUpperCase() + k.slice(1) %></a><% }) %>
+    </div>
+    <%- include('partials/resource-list', { resources: resources }) %>
+  </div>
+</section>
+<%- include('partials/footer') %>

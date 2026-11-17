@@ -1,0 +1,27 @@
+<%- include('partials/head') %>
+<div class="page-head"><div><h1><%= t.label %></h1><p class="muted"><%= result.total %> item<%= result.total === 1 ? '' : 's' %></p></div>
+  <a class="btn btn-primary" href="/c/<%= typeName %>/new">+ New <%= t.singular.toLowerCase() %></a></div>
+<form class="filters" method="get" action="/c/<%= typeName %>" role="search">
+  <input type="search" name="q" value="<%= q %>" placeholder="Search…" maxlength="100" aria-label="Search">
+  <select name="status" aria-label="Status"><option value="">All statuses</option><option value="published"<% if (status === 'published') { %> selected<% } %>>Published</option><option value="draft"<% if (status === 'draft') { %> selected<% } %>>Draft</option></select>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<div class="panel panel-flush">
+<% if (result.rows.length) { %>
+<table class="table">
+  <thead><tr><% t.listColumns.forEach(function (c) { %><th><%= (t.fields.find(function (f) { return f.name === c; }) || { label: c }).label %></th><% }) %><th class="actions-col"><span class="sr-only">Actions</span></th></tr></thead>
+  <tbody>
+  <% result.rows.forEach(function (row) { %>
+    <tr>
+      <% t.listColumns.forEach(function (c, i) { var val = row[c]; %>
+        <td><% if (i === 0) { %><a class="row-title" href="/c/<%= typeName %>/<%= row.id %>"><%= val %></a><% } else if (c === 'status') { %><span class="badge badge-<%= val %>"><%= val %></span><% } else if (/_at$/.test(c)) { %><%= fmtDate(val) %><% } else { %><%= val %><% } %></td>
+      <% }) %>
+      <td class="actions-col"><a class="btn btn-sm" href="/c/<%= typeName %>/<%= row.id %>">Edit</a></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } else { %><p class="empty">Nothing here yet. <a href="/c/<%= typeName %>/new">Create the first <%= t.singular.toLowerCase() %></a>.</p><% } %>
+</div>
+<%- include('partials/pager', { page: result.page, pages: result.pages, base: '/c/' + typeName + '?q=' + encodeURIComponent(q) + '&status=' + status + '&' }) %>
+<%- include('partials/foot') %>

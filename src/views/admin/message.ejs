@@ -1,0 +1,9 @@
+<%- include('partials/head') %>
+<div class="page-head"><div><p class="crumb"><a href="/messages">Messages</a></p><h1><%= msg.subject %></h1></div></div>
+<section class="panel">
+  <dl class="dl"><dt>From</dt><dd><%= msg.name %></dd><dt>Email</dt><dd><a href="mailto:<%= encodeURIComponent(msg.email).replace(/%40/g, '@') %>"><%= msg.email %></a></dd><dt>Organisation</dt><dd><%= msg.organization || '—' %></dd><dt>Received</dt><dd><%= msg.created_at %> UTC</dd></dl>
+  <div class="message-body"><%= msg.message %></div>
+  <p class="help">Treat links and attachments in submitted messages as untrusted.</p>
+</section>
+<form method="post" action="/messages/<%= msg.id %>/delete" data-confirm="Delete this message?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-danger" type="submit">Delete message</button></form>
+<%- include('partials/foot') %>

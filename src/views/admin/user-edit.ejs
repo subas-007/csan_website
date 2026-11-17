@@ -1,0 +1,30 @@
+<%- include('partials/head') %>
+<div class="page-head"><div><p class="crumb"><a href="/users">Users</a></p><h1><%= item ? item.name : 'New user' %></h1></div></div>
+<% if (Object.keys(errors).length) { %><div class="flash flash-error" role="alert"><%= Object.values(errors).join(' ') %></div><% } %>
+<div class="grid-2">
+<section class="panel">
+<form method="post" action="/users<%= item ? '/' + item.id : '' %>" class="stack">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="field<%= errors.username ? ' has-error' : '' %>"><label for="un">Username</label><% if (item) { %><input id="un" value="<%= item.username %>" disabled><% } else { %><input id="un" name="username" value="<%= values.username || '' %>" required maxlength="40" pattern="[a-z0-9._\-]{3,40}" autocomplete="off"><% } %></div>
+  <div class="field<%= errors.name ? ' has-error' : '' %>"><label for="nm">Full name</label><input id="nm" name="name" value="<%= values.name || '' %>" required maxlength="100"></div>
+  <div class="field<%= errors.email ? ' has-error' : '' %>"><label for="em">Email</label><input id="em" type="email" name="email" value="<%= values.email || '' %>" maxlength="254"></div>
+  <div class="field<%= errors.role ? ' has-error' : '' %>"><label for="rl">Role</label><select id="rl" name="role"><option value="editor"<% if (values.role !== 'admin') { %> selected<% } %>>Editor — content &amp; messages</option><option value="admin"<% if (values.role === 'admin') { %> selected<% } %>>Administrator — full access</option></select></div>
+  <label class="check"><input type="checkbox" name="active"<% if (values.active) { %> checked<% } %>> Account active</label>
+  <button class="btn btn-primary" type="submit"><%= item ? 'Save changes' : 'Create user' %></button>
+  <% if (!item) { %><p class="help">A one-time password is generated. The user must change it and enrol MFA at first sign-in.</p><% } %>
+</form>
+</section>
+<% if (item) { %>
+<section class="panel">
+  <h2>Account actions</h2>
+  <dl class="dl"><dt>MFA</dt><dd><%= item.mfa_enabled ? 'Enabled' : 'Not enrolled' %></dd><dt>Last sign-in</dt><dd><%= item.last_login_at || '—' %></dd><dt>Created</dt><dd><%= item.created_at %></dd></dl>
+  <div class="btn-row">
+    <% if (item.id !== user.id) { %><form method="post" action="/users/<%= item.id %>/reset-password" data-confirm="Generate a new one-time password for this user? Their sessions will be signed out."><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn" type="submit">Reset password</button></form><% } %>
+    <form method="post" action="/users/<%= item.id %>/reset-mfa" data-confirm="Reset MFA? The user must enrol a new authenticator."><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn" type="submit">Reset MFA</button></form>
+    <% if (item.locked_until > Date.now()) { %><form method="post" action="/users/<%= item.id %>/unlock"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn" type="submit">Unlock</button></form><% } %>
+    <% if (item.id !== user.id) { %><form method="post" action="/users/<%= item.id %>/delete" data-confirm="Delete this user permanently?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-danger" type="submit">Delete user</button></form><% } %>
+  </div>
+</section>
+<% } %>
+</div>
+<%- include('partials/foot') %>
