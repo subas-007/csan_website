@@ -282,6 +282,19 @@ test('admin: cross-origin POST blocked even with a valid session', async () => {
   assert.equal(r.status, 403);
 });
 
+test('security events: rejected requests are written to the log for monitoring', async () => {
+  const warnings = [];
+  const warn = console.warn;
+  console.warn = (...args) => warnings.push(args.join(' '));
+  try {
+    const r = await session.post('/c/articles', { title: 'no token' }); // no _csrf field
+    assert.equal(r.status, 403);
+  } finally {
+    console.warn = warn;
+  }
+  assert.ok(warnings.some((w) => /\[security\] csrf-rejected ip=\S+ method=POST path=\/c\/articles/.test(w)), warnings.join('\n'));
+});
+
 test('admin: messages are escaped and audit log records activity', async () => {
   const list = await session.get('/messages');
   assert.ok(!list.text.includes('<img src=x onerror'));

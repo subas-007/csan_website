@@ -5,6 +5,7 @@ const rateLimit = require('express-rate-limit');
 const config = require('../config');
 const { upload, savePrivateUpload, removePrivateUpload } = require('../lib/uploads');
 const { str } = require('../lib/content');
+const { noStore } = require('../lib/http-security');
 const { TIERS, feesFrom, validateApplication } = require('../lib/membership');
 
 const REFERENCE_RE = /^CSAN-[A-F0-9]{8}$/;
@@ -16,6 +17,7 @@ const newReference = () => 'CSAN-' + crypto.randomBytes(4).toString('hex').toUpp
  */
 function membershipRoutes({ inbox, formLimiter, formTokenValid }) {
   const r = express.Router();
+  r.use('/join', noStore); // applicant data and form tokens
 
   const insert = inbox.prepare(`INSERT INTO memberships (reference, membership_type, fee, full_name, email, phone, date_of_birth,
     address, city, organisation, designation, student_id, company_reg_no, website, interests, motivation,

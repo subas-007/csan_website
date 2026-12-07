@@ -5,7 +5,7 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const config = require('../config');
 const { openRo, openRw } = require('../db');
-const { securityHeaders, permissionsPolicy, sameOriginOnly } = require('../lib/http-security');
+const { securityHeaders, permissionsPolicy, sameOriginOnly, securityEvent, noStore } = require('../lib/http-security');
 const { renderMarkdown, isEmail, isSafeUrl, str, fmtDate, fmtTime, icon } = require('../lib/content');
 const { serveUploads } = require('../lib/uploads');
 const { types } = require('../content-types');
@@ -75,7 +75,7 @@ function createPublicApp() {
     return age > 2500 && age < 2 * 60 * 60 * 1000; // filled by a human, not stale
   }
   const formLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false,
-    handler: (req, res) => res.status(429).render('message', { title: 'Too many requests', text: 'Please wait a few minutes before trying again.' }) });
+    handler: (req, res) => { securityEvent(req, 'form-rate-limited'); res.status(429).render('message', { title: 'Too many requests', text: 'Please wait a few minutes before trying again.' }); } });
   const pageLimiter = rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false });
   app.use(pageLimiter);
 
@@ -161,6 +161,8 @@ function createPublicApp() {
 
   // Membership has its own application flow; old links to the contact form are redirected.
   const TOPICS = { partnership: 'Partnership enquiry', program: 'Program enquiry', event: 'Event enquiry', media: 'Media enquiry' };
+  // Form and personal pages must not be stored by shared caches.
+  app.use('/contact', noStore);
   app.get('/contact', (req, res) => {
     if (req.query.topic === 'membership') return res.redirect(301, '/join');
     const topic = Object.prototype.hasOwnProperty.call(TOPICS, req.query.topic) ? TOPICS[req.query.topic] : '';

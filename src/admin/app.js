@@ -6,7 +6,7 @@ const rateLimit = require('express-rate-limit');
 const config = require('../config');
 const { openRw } = require('../db');
 const SqliteStore = require('../lib/session-store');
-const { securityHeaders, permissionsPolicy, sameOriginOnly, ipAllowList, noStore } = require('../lib/http-security');
+const { securityHeaders, permissionsPolicy, sameOriginOnly, ipAllowList, noStore, securityEvent } = require('../lib/http-security');
 const { randomToken, safeEqual } = require('../lib/crypto');
 const { icon, fmtDate, isSafeUrl } = require('../lib/content');
 const { upload, serveUploads } = require('../lib/uploads');
@@ -42,7 +42,8 @@ function createAdminApp() {
     saveUninitialized: false,
     rolling: true,
     unset: 'destroy',
-    cookie: { httpOnly: true, sameSite: 'strict', secure: config.isProd, path: '/', maxAge: config.admin.sessionIdleMinutes * 60 * 1000 },
+    // Secure follows the origin's scheme, so it cannot be left off when the CMS is served over HTTPS.
+    cookie: { httpOnly: true, sameSite: 'strict', secure: config.admin.origin.startsWith('https://'), path: '/', maxAge: config.admin.sessionIdleMinutes * 60 * 1000 },
   }));
 
   // ---- body parsing (urlencoded or multipart) followed by CSRF validation on every state change ----
@@ -64,6 +65,7 @@ function createAdminApp() {
       }
       req.body = req.body || {};
       if (!req.session.csrf || !safeEqual(req.body._csrf, req.session.csrf)) {
+        securityEvent(req, 'csrf-rejected');
         return next(Object.assign(new Error('Your form session expired or was invalid. Please reload the page and try again.'), { status: 403, expose: true }));
       }
       next();
@@ -104,7 +106,7 @@ function createAdminApp() {
   app.locals.flash = (req, type, text) => { req.session.flash = { type, text }; };
 
   const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: 'draft-7', legacyHeaders: false,
-    handler: (req, res) => res.status(429).render('login', { title: 'Sign in', error: 'Too many attempts from your network. Try again in 15 minutes.', username: '' }) });
+    handler: (req, res) => { securityEvent(req, 'login-rate-limited'); res.status(429).render('login', { title: 'Sign in', error: 'Too many attempts from your network. Try again in 15 minutes.', username: '' }); } });
 
   app.use(require('./routes/auth')({ loginLimiter }));
 
