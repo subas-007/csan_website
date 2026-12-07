@@ -75,7 +75,7 @@ function serveUploads(express) {
     setHeaders(res, filePath) {
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
-      res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+      res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
       if (filePath.endsWith('.pdf')) res.setHeader('Content-Disposition', 'attachment');
     },
   });

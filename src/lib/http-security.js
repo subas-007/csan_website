@@ -23,7 +23,8 @@ function securityHeaders({ allowDataImages = false } = {}) {
         ...(config.isProd ? { upgradeInsecureRequests: [] } : {}),
       },
     },
-    crossOriginEmbedderPolicy: false,
+    // helmet 8 leaves COEP off unless set. Every subresource here is same-origin or a data: URI, so require-corp is safe.
+    crossOriginEmbedderPolicy: { policy: 'require-corp' },
     crossOriginResourcePolicy: { policy: 'same-origin' },
     referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     strictTransportSecurity: config.isProd ? { maxAge: 63072000, includeSubDomains: true, preload: false } : false,
@@ -34,6 +35,14 @@ function securityHeaders({ allowDataImages = false } = {}) {
 function permissionsPolicy(req, res, next) {
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
   next();
+}
+
+/**
+ * Security event line for monitoring (fail2ban, SIEM). Written to stdout, not the database, so an
+ * attacker cannot fill the audit table by sending bad requests.
+ */
+function securityEvent(req, event) {
+  console.warn(`[security] ${event} ip=${req.ip || '-'} method=${req.method} path=${req.path}`);
 }
 
 /** Rejects state-changing requests whose Origin/Referer is not our own origin (defence in depth vs CSRF). */
@@ -47,6 +56,7 @@ function sameOriginOnly(allowedOrigin) {
     if (!src && referer) { try { src = new URL(referer).origin; } catch { src = null; } }
     const selfOrigin = `${req.protocol}://${req.get('host')}`;
     if (src && (src === allowed || src === selfOrigin)) return next();
+    securityEvent(req, 'cross-origin-blocked');
     res.status(403);
     return next(Object.assign(new Error('Cross-origin request blocked'), { status: 403, expose: true }));
   };
@@ -69,4 +79,4 @@ function noStore(req, res, next) {
   next();
 }
 
-module.exports = { securityHeaders, permissionsPolicy, sameOriginOnly, ipAllowList, noStore };
+module.exports = { securityHeaders, permissionsPolicy, sameOriginOnly, ipAllowList, noStore, securityEvent };
